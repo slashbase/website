@@ -6,13 +6,15 @@ pubDate: 2026-11-20
 author: Paras Waykole
 ---
 
-TLDR; I built Layerengine, an open source Go library that turns a YAML flow spec into LLM generated Lua code. An LLM writes one small Lua function per step, the library compiles it with gopher-lua, and runs it in a locked-down Lua state with a 60-second timeout, threading each step's named outputs into the next step's inputs.
+TLDR; I built Layerengine, an open source Go library that turns a YAML flow spec into LLM generated Lua code. An LLM writes one small Lua function per step, the library compiles yaml into lua code, and runs it with gopher-lua in isolated Lua state with a 60-second timeout, threading each step's named outputs into the next step's inputs, just like a pipeline.
 
-What I wanted was narrow on purpose: not a model that decides what to do next, but one that writes a single function against a contract somebody else already wrote down. A function has a signature, a signature can be checked before the code runs, and checked code can run in a box you can describe in a paragraph.
+What I wanted was narrow on purpose: not a model that decides what to do next, but one that writes a single function against a contract, a human or another LLM already wrote down.
 
 Agentic coding is a development tool. You point a model at a repository and it explores, edits, runs things, reads its own errors and tries again, while a person decides when it is done. The model is the author and the source tree is the artifact, so what you review is what it wrote. Its authority is ambient — a shell, a filesystem, whatever it decides to install — which is exactly what makes it useful and exactly what leaves nothing to bound except the machine.
 
-Layerengine puts the model somewhere else: inside a program that is already running, with no developer present. The artifact is a spec, not a source tree; the function is what the spec lowers to, and it can be lowered again when the contract or the model changes. The model never sees the flow's order or its branches — that sequence is a list in a YAML file a person wrote and can read — and it is handed one step of it at a time. That step runs against the module set the engine was given, each module bound as a global under its own name, and nothing else — so the reachable surface is exactly the modules somebody chose to load. The boundary is around a function rather than a machine: a signature to check before the code runs, a box to run it in, and a set of capabilities somebody named on purpose. Agentic coding ends with a tool you use. This ends with a program that writes the code from the spec, checks it, and then runs it.
+Layerengine puts the model somewhere else: inside a program that is already running, with no developer present. The artifact is a spec, not a source tree; the function is what the spec lowers to, and it can be lowered again when the contract or the model changes. The model never sees the flow's order or its branches — that sequence is a list in a YAML file a person wrote and can read — and it is handed one step of it at a time. That step runs against the module set the engine was given, each module bound as a global under its own name, and nothing else — so the reachable surface is exactly the modules somebody chose to load. The boundary is around a function rather than a machine: a signature to check before the code runs, a box to run it in, and a set of capabilities somebody named on purpose. 
+
+Agentic coding ends with a tool you use. This ends with a program that writes the code from the spec, checks it, and then runs it. Not necessarily one is better than other.
 
 ## The spec is the program
 
